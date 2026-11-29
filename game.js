@@ -196,7 +196,8 @@ const cv=$("cv"),ctx=cv.getContext("2d");
 const W=cv.width,H=cv.height,S=48,OL=50,OT=40;
 const PX=(x)=>OL+x*S,PY=(y)=>OT+(YMAX-y)*S;
 let cur=0,hintsUsed=0,solUsed=false,best={},done={},endless=null,eCount=0,eStars=0,lastDiff="moyen";
-const CL=()=>endless?endless.level:LEVELS[cur];
+const MP={on:false,level:null,shots:[],onShot:null,onResult:null};
+const CL=()=>MP.on?MP.level:endless?endless.level:LEVELS[cur];
 const isLast=()=>!endless&&cur===LEVELS.length-1;
 const nextFn=()=>endless?loadEndless(endless.diff):loadLevel(cur+1);
 try{best=JSON.parse(localStorage.getItem("traj-best")||"{}")||{};}catch(e){best={};}
@@ -216,6 +217,8 @@ function startText(L){const s=L.start;
   return s.type==="free"?"Départ libre sur l'axe Y":s.type==="pt"?`Départ imposé : y(0) ≈ ${s.y} (± ${s.tol})`:`Départ imposé : y(0) entre ${s.lo} et ${s.hi}`;}
 function loadLevel(i){cur=i;endless=null;setLevel(LEVELS[i],`<b>Niveau ${i+1}</b> · ${LEVELS[i].name}`);}
 function loadEndless(d){lastDiff=d;endless={diff:d,level:genLevel(d),n:++eCount};setLevel(endless.level,`<b>Infini · ${DIFF[d].lbl}</b> · niveau ${eCount}`);}
+function loadMP(L,title){MP.on=true;MP.level=L;MP.shots=[];document.body.classList.add("mp");setLevel(L,title);$("eq").value="";preview();}
+function leaveMP(){MP.on=false;MP.level=null;MP.shots=[];document.body.classList.remove("mp");loadLevel(cur);}
 function setLevel(L,title){
   hintsUsed=0;solUsed=false;$("sol").hidden=true;
   $("lvName").innerHTML=title;$("lvStart").textContent=startText(L);
@@ -238,6 +241,7 @@ function fire(){
   if(!startOk(L,y0))return setMsg("Départ refusé : "+startText(L).toLowerCase()+". Ton équation donne y(0) = "+(+y0.toFixed(2))+".","err");
   const r=simulate(L,c.fn);
   $("res").className="res";setMsg("");
+  if(MP.on&&MP.onShot)MP.onShot(r,c.nodes);
   st={mode:"fly",pts:r.pts,idx:0,outcome:r.outcome,ship:null,parts:[],ring:0,alpha:1,nodes:c.nodes,preview:y0};
   $("fire").disabled=true;
   if(document.activeElement===$("eq"))$("eq").blur();
@@ -248,6 +252,10 @@ function burst(x,y,cols,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v
   st.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.012+Math.random()*.02,c:cols[i%cols.length],s:1.5+Math.random()*3});}}
 function finish(){
   st.mode="end";$("fire").disabled=false;
+  if(MP.on){
+    if(st.outcome==="win"){const s=score(st.nodes,0,MP.level.ref);MP.onResult&&MP.onResult(s.total);setMsg("Cible atteinte ! "+s.total+"/100 pour cette manche. Tu peux chercher plus simple.","ok");}
+    else setMsg(st.outcome==="crash"?"Boum ! Modifie l'équation.":"Raté : ajuste la trajectoire.","err");
+    return;}
   if(st.outcome==="win"){
     const s=solUsed?{simp:0,total:0,stars:0}:score(st.nodes,hintsUsed,count(parse(CL().sol)));
     if(endless)eStars+=s.stars;
@@ -276,6 +284,7 @@ function update(){
     st.ship.x+=st.vx;st.ship.y+=st.vy;st.vx*=1.02;st.vy*=1.02;
     if(st.ship.x<-40||st.ship.x>W+40||st.ship.y<-40||st.ship.y>H+40){st.ship=null;finish();}
   }else if(st.mode==="boom"||st.mode==="won"){if(--st.wait<=0)finish();}
+  for(const h of MP.shots)if(h.idx<h.pts.length-1)h.idx=Math.min(h.pts.length-1,h.idx+2);
   for(const q of st.parts){q.x+=q.vx;q.y+=q.vy;q.vx*=.97;q.vy*=.97;q.l-=q.d;}
   st.parts=st.parts.filter(q=>q.l>0);
   if(st.ring>0)st.ring-=.025;
@@ -311,6 +320,9 @@ function draw(t){
   ctx.globalAlpha=1;ctx.fillStyle="#4dffa8";ctx.beginPath();ctx.arc(tx,ty,4,0,6.283);ctx.fill();ctx.restore();
   if(st.mode==="idle"&&st.preview!==null&&Math.abs(st.preview)<=YMAX){
     ctx.fillStyle=startOk(L,st.preview)?"#38e1ff":"#ff5c93";ctx.beginPath();ctx.arc(PX(0),PY(st.preview),5,0,6.283);ctx.fill();}
+  for(const h of MP.shots){ctx.save();ctx.strokeStyle=h.color;ctx.globalAlpha=.75;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.beginPath();for(let i=0;i<=h.idx;i++){const p=h.pts[i];i?ctx.lineTo(PX(p[0]),PY(p[1])):ctx.moveTo(PX(p[0]),PY(p[1]));}ctx.stroke();
+    const e=h.pts[h.idx];ctx.globalAlpha=1;ctx.fillStyle=h.color;ctx.beginPath();ctx.arc(PX(e[0]),PY(e[1]),5,0,6.283);ctx.fill();
+    ctx.font="600 12px 'Space Grotesk',sans-serif";ctx.textAlign="left";ctx.fillText(h.name,PX(e[0])+8,PY(e[1])-8);ctx.restore();}
   if(st.pts.length&&st.mode!=="idle"){
     ctx.save();ctx.lineJoin="round";ctx.lineCap="round";ctx.shadowColor="#38e1ff";ctx.shadowBlur=10;ctx.strokeStyle="#38e1ff";ctx.lineWidth=3;
     const end=st.mode==="fly"?st.idx:st.pts.length-1;
@@ -359,4 +371,5 @@ $("sol").onclick=()=>{
   $("res").className="res show";
   $("res").innerHTML=`<div class="big">Solution : y = <code>${L.sol}</code></div><div class="sub">Elle est dans la zone de saisie. Ce niveau rapportera 0 étoile.</div><div class="ctl"><button class="b go" id="try">Lancer la solution</button>${last?"":`<button class="b" id="nxt2">${endless?"Autre niveau":"Passer au niveau suivant"}</button>`}</div>`;
   $("try").onclick=fire;const n=$("nxt2");if(n)n.onclick=nextFn;};
+window.TRAJ={MP,loadMP,leaveMP,genLevel,mulberry,count,parse,setMsg};
 loadLevel(0);requestAnimationFrame(loop);
