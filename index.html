@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trajectoire</title>
+<meta name="theme-color" content="#070b1a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trajectoire">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="wrap">
+  <div><h1>TRAJECT<span>OIRE</span></h1><div class="sub">Écris l'équation qui mène ton vaisseau jusqu'à la cible.</div></div>
+  <div class="levels" id="levels"></div>
+  <div class="levels" id="endbar" hidden></div>
+  <div class="info"><span id="lvName"></span><span id="lvStart" class="sub"></span></div>
+  <canvas id="cv" width="848" height="560" aria-label="Repère avec obstacles et cible"></canvas>
+  <div class="ctl">
+    <div class="eq"><label for="eq">y =</label><input id="eq" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="ex : 2sin(x/3)"></div>
+    <button class="b go" id="fire">Lancer</button>
+  </div>
+  <div class="keys" id="keys" aria-label="Clavier de symboles"></div>
+  <div class="ctl">
+    <button class="b" id="hint">Indice (<span id="hl">3</span>)</button>
+    <button class="b" id="sol" hidden>Solution</button>
+    <button class="b" id="again">Rejouer</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <ol class="hints" id="hints"></ol>
+  <div class="res" id="res"></div>
+  <div class="help">Opérations : <code>+ − * / ^</code> · fonctions : <code>sin cos tan abs sqrt exp ln log atan</code> · constantes : <code>pi e</code> · <code>2x</code> et <code>2sin(x)</code> sont acceptés. Moins ton équation a d'éléments, meilleure est ta note. Chaque indice coûte 12 points. Le mode infini (bouton ∞) est un bac à sable : les niveaux sont générés au hasard, en facile, moyen ou difficile. Après 3 indices, tu peux afficher la solution et passer au niveau suivant, sans étoile.</div>
+</div>
+<script src="game.js"></script>
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body></html>
