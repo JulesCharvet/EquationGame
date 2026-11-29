@@ -13,6 +13,8 @@
 <div class="wrap">
   <div><h1>TRAJECT<span>OIRE</span></h1><div class="sub">Écris l'équation qui mène ton vaisseau jusqu'à la cible.</div></div>
   <div class="levels" id="levels"></div>
+  <div class="ctl"><button class="b" id="mpbtn">👥 Multijoueur</button></div>
+  <div class="res" id="mp" aria-live="polite"></div>
   <div class="levels" id="endbar" hidden></div>
   <div class="info"><span id="lvName"></span><span id="lvStart" class="sub"></span></div>
   <canvas id="cv" width="848" height="560" aria-label="Repère avec obstacles et cible"></canvas>
@@ -32,5 +34,7 @@
   <div class="help">Opérations : <code>+ − * / ^</code> · fonctions : <code>sin cos tan abs sqrt exp ln log atan</code> · constantes : <code>pi e</code> · <code>2x</code> et <code>2sin(x)</code> sont acceptés. Moins ton équation a d'éléments, meilleure est ta note. Chaque indice coûte 12 points. Le mode infini (bouton ∞) est un bac à sable : les niveaux sont générés au hasard, en facile, moyen ou difficile. Après 3 indices, tu peux afficher la solution et passer au niveau suivant, sans étoile.</div>
 </div>
 <script src="game.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="multi.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body></html>

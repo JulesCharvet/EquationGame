@@ -38,3 +38,10 @@ button:disabled{opacity:.45;cursor:default}
 code{font-family:"Space Mono",ui-monospace,monospace;color:var(--fg)}
 @media (max-width:520px){h1{font-size:1.4rem}.ctl .b{flex:1 1 auto}.help{font-size:.78rem}}
 @media (prefers-reduced-motion:reduce){canvas{filter:none}}
+
+.mp #hint,.mp #sol,.mp #levels,.mp #endbar,.mp #again{display:none}
+#mp.show{border-color:var(--cyan)}
+#mp input{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:16px "Space Mono",monospace;padding:10px;min-width:0;flex:1 1 120px}
+#mp .code{font:700 2rem "Space Mono",monospace;letter-spacing:.2em;color:var(--cyan)}
+#mp table{border-collapse:collapse;width:100%}#mp td{padding:4px 6px;border-bottom:1px solid var(--line)}
+#mp .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
